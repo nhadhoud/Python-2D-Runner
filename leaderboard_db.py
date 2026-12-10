@@ -21,7 +21,6 @@ class LeaderBoardDataBase():
                 database = configValues['database']
             )
             mycursor = self.mydb.cursor()
-            mycursor.execute("CREATE DATABASE IF NOT EXISTS mydatabase")
             mycursor.execute("""CREATE TABLE IF NOT EXISTS players (
                              playerName VARCHAR(255) PRIMARY KEY,
                              highScore INT)""")

@@ -4,7 +4,7 @@ A Pygame runner with procedurally generated levels and a MySQL leaderboard.
 
 ## Setup
 
-1. Install Python 3 and start a local MySQL server.
+1. Install Python 3 and start a local MySQL server. MariaDB 11.8 also works.
 2. From the repository directory, install the Python dependencies:
 
    ```sh
@@ -15,16 +15,16 @@ A Pygame runner with procedurally generated levels and a MySQL leaderboard.
 
    ```sql
    CREATE DATABASE runner_scores;
-   CREATE USER 'runner'@'localhost' IDENTIFIED BY 'replace-this-password';
-   GRANT CREATE, SELECT, INSERT, UPDATE ON runner_scores.* TO 'runner'@'localhost';
+   CREATE USER 'runner'@'127.0.0.1' IDENTIFIED BY 'replace-this-password';
+   GRANT CREATE, SELECT, INSERT, UPDATE ON runner_scores.* TO 'runner'@'127.0.0.1';
    ```
 
-   The game creates the `players` table in the configured database. It does not need permission to create other databases.
+   Use `127.0.0.1` in both the account and the config so the TCP connection matches the grant. The game creates the `players` table in the configured database. It does not need permission to create other databases.
 4. Edit `config.ini` locally. Keep your password out of Git.
 
    ```ini
    [database]
-   host = localhost
+   host = 127.0.0.1
    user = runner
    password = replace-this-password
    database = runner_scores

@@ -115,11 +115,14 @@ class LeaderBoard(Window):
                 self.addText(FONT1, f"{i+1}. {playerName}:", SCREEN_WIDTH*3/7, SCREEN_HEIGHT*1.5*i/10)
                 self.addText(FONT1, str(highScore), SCREEN_WIDTH*6/7, SCREEN_HEIGHT*1.5*i/10)
             
-        if nameMenu.name:
-            playerRank = leaderboardDB.getPlayerRank(nameMenu.name)
-            playerHighScore = leaderboardDB.getPlayer(nameMenu.name)[1]
-            self.addText(FONT1, f"{playerRank}. {nameMenu.name}", SCREEN_WIDTH*3/7, SCREEN_HEIGHT*8/10)
-            self.addText(FONT1, f"{playerHighScore}", SCREEN_WIDTH*6/7, SCREEN_HEIGHT*8/10)
+        if leaderboardDB.mydb is None:
+            self.addText(FONT2, "Leaderboard unavailable", SCREEN_WIDTH*3/7, SCREEN_HEIGHT*8/10)
+        elif nameMenu.name:
+            player = leaderboardDB.getPlayer(nameMenu.name)
+            if player is not None:
+                playerRank = leaderboardDB.getPlayerRank(nameMenu.name)
+                self.addText(FONT1, f"{playerRank}. {nameMenu.name}", SCREEN_WIDTH*3/7, SCREEN_HEIGHT*8/10)
+                self.addText(FONT1, str(player[1]), SCREEN_WIDTH*6/7, SCREEN_HEIGHT*8/10)
         super().update()
 
 class NameMenu(Window):

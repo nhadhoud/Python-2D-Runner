@@ -1,36 +1,35 @@
 import mysql.connector
 import configparser
 
-config = configparser.ConfigParser()
-config.read('config.ini')
-configValues = {
-    'host' : config['database']['host'],
-    'user' : config['database']['user'],
-    'password' : config['database']['password'],
-    'database' : config['database']['database']
-}
-
 class LeaderBoardDataBase():
     def __init__(self):
         super().__init__()
+        self.mydb = None
+        config = configparser.ConfigParser(interpolation=None)
         try:
+            if not config.read('config.ini'):
+                return
+            configValues = config['database']
             self.mydb = mysql.connector.connect(
                 host = configValues['host'],
                 user = configValues['user'],
                 password = configValues['password'],
-                database = configValues['database']
+                database = configValues['database'],
+                connection_timeout = 3
             )
-            mycursor = self.mydb.cursor()
-            mycursor.execute("""CREATE TABLE IF NOT EXISTS players (
-                             playerName VARCHAR(255) PRIMARY KEY,
-                             highScore INT)""")
-        except:
+            with self.mydb.cursor() as mycursor:
+                mycursor.execute("""CREATE TABLE IF NOT EXISTS players (
+                                 playerName VARCHAR(255) PRIMARY KEY,
+                                 highScore INT)""")
+        except (KeyError, configparser.Error, OSError, mysql.connector.Error):
+            if self.mydb is not None:
+                self.mydb.close()
+                self.mydb = None
             print("Could not initialise database")
-        finally:
-            if 'mycursor' in locals():
-                mycursor.close()
 
     def update(self,name,score):
+        if self.mydb is None:
+            return
         try:
             mycursor = self.mydb.cursor()
             sql = "SELECT * FROM players WHERE playerName = %s"
@@ -56,6 +55,8 @@ class LeaderBoardDataBase():
                 mycursor.close()
         
     def getPlayer(self,name):
+        if self.mydb is None:
+            return None
         try:
             mycursor = self.mydb.cursor()
             sql = "SELECT * FROM players WHERE playerName = %s"
@@ -71,6 +72,8 @@ class LeaderBoardDataBase():
                 mycursor.close()
 
     def getTopPlayers(self):
+        if self.mydb is None:
+            return []
         try:
             mycursor = self.mydb.cursor()
             mycursor.execute("SELECT * FROM players ORDER BY highScore DESC LIMIT 5")
@@ -84,6 +87,8 @@ class LeaderBoardDataBase():
                 mycursor.close()
 
     def getPlayerRank(self, name):
+        if self.mydb is None:
+            return None
         try:
             mycursor = self.mydb.cursor()
             sql = "SELECT highScore FROM players WHERE playerName = %s"

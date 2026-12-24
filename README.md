@@ -45,7 +45,7 @@ You can play without a database. Scores are not saved while the leaderboard is u
 
 ## Controls
 
-- Click **Play**, type a player name and click the confirmation button.
+- Click **Play**, type a player name (up to 15 characters), then press **Enter** or click the confirmation button. Blank names are rejected. If the leaderboard is enabled, choose a name that is not already taken.
 - Press **Space** to reverse direction and avoid obstacles. Press **Esc** to pause.
 - Open **Leaderboard** from the main menu to see high scores.
 

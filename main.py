@@ -136,24 +136,38 @@ class NameMenu(Window):
         self.addButton(CentreX, SCREEN_HEIGHT-150,  images["confirmButton"], gameWindow.execute)
         self.addImage(BUTTON_WIDTH*1.3, BUTTON_HEIGHT, CentreX, SCREEN_HEIGHT/2, images["blankButton"])
 
+    def confirmName(self):
+        name = self.name.strip()
+        if not name:
+            self.name = ""
+            self.texts[0].setText("Enter a name")
+        elif leaderboardDB.getPlayer(name):
+            self.name = ""
+            self.texts[0].setText("This Name Is Taken")
+        else:
+            self.name = name
+            leaderboardDB.update(self.name, self.gameWindow.score)
+            return True
+
+        self.update()
+        pygame.display.update()
+        return False
+
     def handleEvents(self):
         while True:
             for event in pygame.event.get():
                 if event.type == pygame.QUIT:
-                    quitGame
+                    pygame.quit()
+                    sys.exit()
                 if event.type == pygame.MOUSEBUTTONDOWN:
                     for button in self.buttons:
-                        if button.inputTest(pygame.mouse.get_pos()):
-                            if leaderboardDB.getPlayer(self.name):
-                                self.name = ""
-                                self.texts[0].setText("This Name Is Taken")
-                                self.update()
-                            else:
-                                leaderboardDB.update(self.name, self.gameWindow.score)
+                        if button.inputTest(pygame.mouse.get_pos()) and self.confirmName():
                             return
                 if event.type == pygame.KEYDOWN:
                     if event.key == pygame.K_RETURN:
-                        return
+                        if self.confirmName():
+                            return
+                        continue
                     elif event.key == pygame.K_BACKSPACE:
                         self.name = self.name[:-1]
                     elif len(self.name) < MAX_NAME_LENGTH:
@@ -161,6 +175,7 @@ class NameMenu(Window):
                     self.texts[0].setText(self.name)
                     self.update()
                     pygame.display.update()
+
 
 
 class PauseMenu(Window):
